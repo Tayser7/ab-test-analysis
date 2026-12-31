@@ -51,6 +51,8 @@ def clean(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
 
 def quality_table(raw: pd.DataFrame, frame: pd.DataFrame, log: dict) -> pd.DataFrame:
     """The checks a reader should see before trusting any number below."""
+    funnel_raw = int((raw["retention_7"].astype(bool) & ~raw["retention_1"].astype(bool)).sum())
+    funnel_clean = int(((frame["retention_7"] == 1) & (frame["retention_1"] == 0)).sum())
     return pd.DataFrame(
         [
             ["Players in the file", f"{log['rows_in']:,}", f"{len(frame):,}"],
@@ -61,6 +63,8 @@ def quality_table(raw: pd.DataFrame, frame: pd.DataFrame, log: dict) -> pd.DataF
              f"{(frame['sum_gamerounds'] == 0).sum():,}, kept: they are real assignments"],
             ["Rounds above 5,000", f"{log['extreme_rounds']:,}",
              "kept in retention, flagged for rounds"],
+            ["Retained at 7 days but not at 1 day", f"{funnel_raw:,}",
+             f"{funnel_clean:,}, so the two flags are not a funnel"],
             ["Share in the control arm", "-", f"{(frame['version'] == CONTROL).mean() * 100:.2f}%"],
         ],
         columns=["Check", "Raw file", "After cleaning"],
