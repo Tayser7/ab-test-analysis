@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><style>
+@page { size: A4; margin: 18mm 16mm 16mm 16mm; }
+body { font-family: "Source Serif 4", "Charter", "DejaVu Serif", Georgia, serif;
+       font-size: 10.2pt; line-height: 1.44; color: #1f2a37; }
+h1 { font-size: 20pt; line-height: 1.18; margin: 0 0 6px 0; }
+h2 { font-size: 13.5pt; margin: 20px 0 7px 0; page-break-after: avoid; border-bottom: 2px solid #B8860B; padding-bottom: 4px; }
+h3 { font-size: 11pt; margin: 13px 0 5px 0; page-break-after: avoid; }
+p { margin: 0 0 8px 0; }
+.kicker { letter-spacing: 2px; text-transform: uppercase; font-size: 8.5pt; color: #B8860B; font-weight: bold; }
+.sub { color: #4b5563; font-size: 11pt; }
+.rule { height: 3px; background: #B8860B; width: 90px; margin: 12px 0 14px 0; }
+dl { display: grid; grid-template-columns: 130px 1fr; gap: 2px 12px; font-size: 9pt; margin-top: 12px; }
+dt { color: #6b7280; }
+dd { margin: 0; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0 10px 0; font-size: 9pt; }
+thead { display: table-header-group; }
+th { text-align: left; background: #f3f0e6; padding: 5px 8px; border-bottom: 1px solid #d8d2c0; }
+td { padding: 4px 8px; border-bottom: 1px solid #eee; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr { page-break-inside: avoid; }
+figure { margin: 9px 0 11px 0; page-break-inside: avoid; }
+figure img { width: 100%; }
+figure.half img { width: 62%; display: block; margin: 0 auto; }
+figure.wide img { width: 86%; display: block; margin: 0 auto; }
+figcaption { font-size: 8.5pt; color: #6b7280; margin-top: 4px; }
+.kpi { display: flex; gap: 10px; margin: 11px 0 2px 0; }
+.kpi div { flex: 1; border-top: 3px solid #B8860B; padding-top: 6px; }
+.kpi b { display: block; font-size: 16pt; }
+.kpi span { font-size: 8.5pt; color: #6b7280; }
+ul { margin: 6px 0 10px 18px; padding: 0; }
+li { margin-bottom: 5px; }
+.note { background: #f7f5ee; border-left: 3px solid #B8860B; padding: 9px 12px; font-size: 9.5pt; margin: 12px 0; }
+.meta { font-size: 8.5pt; color: #6b7280; }
+.pagebreak { page-break-after: always; }
+.url { color: #1f4e79; display: block; font-family: monospace; font-size: 8.5pt; }
+</style></head><body>
+
+<div class="kicker">Experiment readout</div>
+<h1>Moving the gate from level 30 to level 40</h1>
+<p class="sub">A two-arm test on 90,189 players of a mobile game, and whether the change should ship.</p>
+<div class="rule"></div>
+
+<div class="kpi">
+  <div><b>-0.82 pp</b><span>7-day retention, treatment minus control</span></div>
+  <div><b>0.0016</b><span>p-value on that difference</span></div>
+  <div><b>0.74%</b><span>smallest effect this sample could catch</span></div>
+  <div><b>do not ship</b><span>the call the interval supports</span></div>
+</div>
+
+<h2>1. What was tested</h2>
+<p>Players installing the game were randomised into two arms. In the control arm the
+gate that blocks progress sat at level 30; in the treatment arm it sat at level 40, so
+players got ten more levels before hitting it. The question is whether that change
+moved retention, and whether it moved it enough to be worth the change.</p>
+<table><thead><tr><th>Arm</th><th class="num">Players</th><th class="num">1-day retention</th><th class="num">7-day retention</th></tr></thead><tbody>
+<tr><td>gate at level 30 (control)</td><td class="num">44,700</td><td class="num">44.82%</td><td class="num">19.02%</td></tr>
+<tr><td>gate at level 40 (treatment)</td><td class="num">45,489</td><td class="num">44.23%</td><td class="num">18.20%</td></tr>
+</tbody></table>
+
+<h3>The split itself</h3>
+<p>The randomiser put 49.56% of players in the control arm.
+A sample-ratio check gives chi-square 6.90 and p 0.009.
+That is a mild imbalance, short of the p &lt; 0.001 usually treated as a broken randomiser,
+and it is noted rather than waved away: a split this size does not change the direction or
+the size of the result by more than a rounding step, but it is the first thing a reviewer
+should see.</p>
+
+<h3>Checks before any measurement</h3>
+<table><thead><tr><th>Check</th><th class="num">Raw file</th><th class="num">After cleaning</th></tr></thead>
+<tbody><tr><td>Players in the file</td><td class="num">90,189</td><td class="num">90,189</td></tr><tr><td>Duplicate player ids</td><td class="num">0</td><td class="num">0</td></tr><tr><td>Arms other than gate_30 and gate_40</td><td class="num">0</td><td class="num">0</td></tr><tr><td>Missing retention flags</td><td class="num">0</td><td class="num">0</td></tr><tr><td>Players who never opened the app</td><td class="num">3,994</td><td class="num">3,994, kept: they are real assignments</td></tr><tr><td>Rounds above 5,000</td><td class="num">1</td><td class="num">kept in retention, flagged for rounds</td></tr><tr><td>Share in the control arm</td><td class="num">-</td><td class="num">49.56%</td></tr></tbody></table>
+
+<h2>2. Did retention move</h2>
+<table><thead><tr><th>Metric</th><th class="num">Control</th><th class="num">Treatment</th><th class="num">Diff (pp)</th><th class="num">95% interval</th><th class="num">p</th></tr></thead><tbody><tr><td>came back after 1 day</td><td class="num">44.82%</td><td class="num">44.23%</td><td class="num">-0.59</td><td class="num">[-1.24, +0.06]</td><td class="num">0.0744</td></tr><tr><td>came back after 7 days</td><td class="num">19.02%</td><td class="num">18.20%</td><td class="num">-0.82</td><td class="num">[-1.33, -0.31]</td><td class="num">0.0016</td></tr></tbody></table>
+<figure class="half"><img src="../charts/chart_01_retention.png" alt="Retention in each arm with 95% intervals."><figcaption>Figure 1. Retention in each arm with 95% intervals.</figcaption></figure>
+<figure class="wide"><img src="../charts/chart_02_difference.png" alt="The difference between the arms, with 95% intervals. The dashed line is no change."><figcaption>Figure 2. The difference between the arms, with 95% intervals. The dashed line is no change.</figcaption></figure>
+
+<p>Seven-day retention fell from 19.02% to 18.20%,
+a drop of 0.82 points or 4.3% relative. The interval on that
+difference runs from -1.33 to -0.31 points and does not include zero,
+so this sample does not support "no effect". One-day retention fell by
+0.59 points, which is inside what noise can produce on its own
+(p = 0.074).</p>
+
+<p>That is the whole result: moving the gate later cost retention rather than buying it,
+and the clearer signal is on the seven-day measure. The sample could have caught a change
+of 0.74% points, so a smaller real effect would still be hiding here. A study
+sized to resolve one point would need about 24,179 players per
+arm, which this one comfortably exceeds.</p>
+
+<h2>3. The guardrail</h2>
+<p>Rounds played is the metric that moves first if a gate change annoys players, and it is
+heavy-tailed: the busiest player is at 49,854 rounds, so the mean
+is not a fair summary of a typical player. Median rounds were
+17 in control and 16 in
+treatment, a difference of -1; the 90th percentile was
+135 against 134. The means differ by
+-2.2%, which is the kind of gap one extreme player can create, so
+the median is the number to read.</p>
+<figure class="wide"><img src="../charts/chart_03_rounds.png" alt="Rounds played in each arm, capped at 200 so the shape is visible."><figcaption>Figure 3. Rounds played in each arm, capped at 200 so the shape is visible.</figcaption></figure>
+
+<h2>4. Where the effect sits</h2>
+<p>Players were split by how much they played, and the same test was run inside each
+slice. These are post-hoc slices of one experiment, so they are a description of where the
+difference lives, not four independent findings.</p>
+<table><thead><tr><th>Slice</th><th class="num">Players</th><th class="num">Control</th><th class="num">Treatment</th><th class="num">Diff (pp)</th><th class="num">95% interval</th><th class="num">p</th></tr></thead>
+<tbody><tr><td>0-4 rounds</td><td class="num">21,725</td><td class="num">1.13%</td><td class="num">1.25%</td><td class="num">+0.12</td><td class="num">[-0.17, +0.41]</td><td class="num">0.413</td></tr><tr><td>5-19 rounds</td><td class="num">27,044</td><td class="num">4.58%</td><td class="num">4.30%</td><td class="num">-0.28</td><td class="num">[-0.77, +0.22]</td><td class="num">0.271</td></tr><tr><td>20-49 rounds</td><td class="num">18,255</td><td class="num">15.37%</td><td class="num">13.98%</td><td class="num">-1.39</td><td class="num">[-2.42, -0.36]</td><td class="num">0.008</td></tr><tr><td>50+ rounds</td><td class="num">23,165</td><td class="num">55.83%</td><td class="num">53.35%</td><td class="num">-2.48</td><td class="num">[-3.77, -1.20]</td><td class="num">0.000</td></tr></tbody></table>
+<figure class="wide"><img src="../charts/chart_04_segments.png" alt="Seven-day retention difference inside each slice of players."><figcaption>Figure 4. Seven-day retention difference inside each slice of players.</figcaption></figure>
+
+<h2>5. What it is worth</h2>
+<p>The file has no revenue column, so money only enters through assumptions, and they are
+written here so a reader can disagree with them:</p>
+<table><thead><tr><th>Assumption</th><th class="num">Value</th><th>Why</th></tr></thead><tbody>
+<tr><td>Players a month who would see the change</td><td class="num">1,000,000</td><td>a scale assumption, not from the file</td></tr>
+<tr><td>Value of one player still playing on day 7</td><td class="num">$4.00</td><td>kept low on purpose; the file has no spending data</td></tr>
+<tr><td>Build and launch cost</td><td class="num">$25,000</td><td>one-off engineering cost of moving the gate</td></tr>
+<tr><td>Break-even lift</td><td class="num">0.05%</td><td>earns back the build cost within a year</td></tr>
+</tbody></table>
+
+<p>At the measured change of -0.82 points, the change costs about
+$32,805 a month against the current gate: roughly
+8,201 players a month who would have
+stayed and now do not. On the same assumptions a change worth one point of retention would
+earn $40,000 a month.</p>
+<figure class="wide"><img src="../charts/chart_05_value.png" alt="Monthly money against the size of the retention change."><figcaption>Figure 5. Monthly money against the size of the retention change.</figcaption></figure>
+
+<div class="note"><b>The call.</b> Do not ship, because the whole interval is below zero, the change cost retention.
+The interval runs from -1.33 to -0.31 points and the
+break-even lift is 0.05%, so every plausible value on this interval
+loses money at this scale.</div>
+
+<p class="meta">Data: Mobile Games A/B Testing with Cookie Cats (Tactile Entertainment), mirror recorded in download_data.py. Every figure
+here is read from output/summary.json.</p>
+
+<h2>6. Limits</h2>
+<ul>
+<li>The file is one experiment on one game, without dates, country or device. Nothing here
+says how another game or another market would respond.</li>
+<li>Retention is measured at one and seven days only; the file has no revenue, so the money
+section is arithmetic on an assumption.</li>
+<li>Rounds played is heavy-tailed and the top player is at 49,854
+rounds. Any average of that column is unstable, which is why the median leads.</li>
+<li>The four slices in section 4 are post-hoc. With four tests, one borderline p-value is
+what chance produces, so read them as a map, not as four decisions.</li>
+<li>Players were randomised at install, so the arms are comparable by design; this does not
+prove the randomiser was wired correctly in the product, only that the split matches.</li>
+</ul>
+
+</body></html>
