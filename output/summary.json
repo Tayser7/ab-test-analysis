@@ -50,6 +50,11 @@
    "After cleaning": "kept in retention, flagged for rounds"
   },
   {
+   "Check": "Retained at 7 days but not at 1 day",
+   "Raw file": "3,599",
+   "After cleaning": "3,599, so the two flags are not a funnel"
+  },
+  {
    "Check": "Share in the control arm",
    "Raw file": "-",
    "After cleaning": "49.56%"
@@ -121,12 +126,24 @@
   "control_share_pct": 49.56258523766757,
   "chi2": 6.9024049496058275,
   "p_value": 0.00860798781083627,
-  "mismatch": false
+  "mismatch": false,
+  "se_if_balanced_pp": 0.2603133628899451,
+  "se_actual_pp": 0.25920140082940446,
+  "se_change_pct": 0.42899539006445875
  },
  "power": {
   "n_per_arm": 44700,
   "mde_pp": 0.7354622543033184,
   "players_per_arm_for_1pp": 24179
+ },
+ "funnel": {
+  "retained_7_without_1": 3599,
+  "share_of_7_pct": 21.446874441332458
+ },
+ "multiplicity": {
+  "tests_run": 2,
+  "bonferroni_alpha": 0.025,
+  "still_significant": true
  },
  "segments": [
   {
@@ -203,7 +220,7 @@
    "extra_retained_players": -8201.3,
    "monthly_revenue": -32805.19,
    "monthly_net": -32805.19,
-   "annual_net": -393662.32
+   "first_year_net": -418662.32
   },
   "at_plus_one_point": {
    "monthly_players": 1000000,
@@ -211,7 +228,7 @@
    "extra_retained_players": 10000.0,
    "monthly_revenue": 40000.0,
    "monthly_net": 40000.0,
-   "annual_net": 480000.0
+   "first_year_net": 455000.0
   },
   "break_even_pp": 0.052083333333333336
  },
