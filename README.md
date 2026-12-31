@@ -11,7 +11,7 @@ The change **lowered seven-day retention by 0.82 points** (p = 0.0016), so the h
 | Did retention move? | 7-day retention 19.02% to 18.20%, a change of -0.82 points |
 | Is that change real? | p = 0.0016, 95% interval [-1.33, -0.31] points |
 | Was the split clean? | 49.56% in control, sample-ratio p = 0.009: a mild imbalance, not a broken randomiser |
-| Could this sample have missed something? | It could catch 0.74 points; one point would need 24,179 players per arm |
+| Could this sample have missed something? | It can catch 0.74 points; a 1-point change would need only 24,179 players per arm |
 | Did players play less? | Median rounds 17 against 16, one round fewer |
 | What does it cost? | About $32,805 a month at 1,000,000 players |
 | Should it ship? | do not ship: the whole interval is below zero, the change cost retention |
@@ -25,7 +25,7 @@ Players installing the game were randomised into two arms. The gate blocks progr
 | gate at level 30 (control) | 44,700 | 44.82% | 19.02% |
 | gate at level 40 (treatment) | 45,489 | 44.23% | 18.20% |
 
-The split is 49.56% control and 50.44% treatment, a sample-ratio test at p = 0.009. That is a mild imbalance rather than a broken randomiser (the usual alarm threshold is p < 0.001), but it is the first thing to look at if the result is ever challenged.
+The split is 49.56% control and 50.44% treatment, a sample-ratio test at p = 0.009. That is a mild imbalance rather than a broken randomiser (the usual alarm threshold is p < 0.001). Its size on the result is measurable: with the arms forced to equal size the standard error would move from 0.2592 to 0.2603 points, a change of 0.43%, so the conclusion does not turn on it.
 
 Before any measurement, the file itself: 90,189 rows, 0 duplicate player ids, 0 players outside the two arms, no missing retention flags, and one player at 49,854 rounds who is kept in the retention numbers and flagged for the rounds metric. The full check list is in `output/quality_checks.csv`.
 
@@ -38,6 +38,10 @@ Before any measurement, the file itself: 90,189 rows, 0 duplicate player ids, 0 
 Seven-day retention fell from 19.02% to 18.20%, a change of -0.82 points or -4.3% relative. The 95% interval runs from -1.33 to -0.31 points and does not include zero, so "no effect" is not one of the stories this sample supports. One-day retention moved by -0.59 points, which noise alone can produce (p = 0.074).
 
 With 44,700 players in the smaller arm, the smallest change this test could have caught is 0.74 points. Catching a change of one point would only need about 24,179 players per arm, so the test was comfortably sized for that; anything smaller than 0.74 points stays invisible here.
+
+Two tests were run on the same players, so the honest threshold is the Bonferroni one: 0.025. The seven-day result survives it (p = 0.0016); the one-day result was never significant on its own.
+
+The two retention flags are not a funnel: 3,599 players (21.4% of those retained at seven days) are flagged as retained at day 7 but not at day 1. The seven-day flag is therefore its own measure of coming back, not a stricter step of the one-day flag.
 
 ## The guardrail: rounds played
 
@@ -66,12 +70,12 @@ The file has no revenue column, so money comes from assumptions written in `valu
 
 | Assumption | Value |
 | --- | ---: |
-| Players a month who would see the change | 1,000,000 |
+| New players a month who would see the change | 1,000,000 |
 | Value of one player still playing on day 7 | $4.00 |
 | Build and launch cost | $25,000 |
 | Break-even lift | 0.05 points |
 
-At the measured change the move costs about $32,805 a month against the current gate: roughly 8,201 players a month who would have stayed and now do not. On the same assumptions, a change worth one point of retention would earn $40,000 a month.
+At the measured change the move costs about $32,805 a month against the current gate: roughly 8,201 players a month who would have stayed and now do not. Shipping it also carries the $25,000 build cost, so the first year nets $-418,662. On the same assumptions a change worth one point of retention would earn $40,000 a month and $455,000 in its first year.
 
 ![Monthly money against the size of the change](charts/chart_05_value.png)
 
