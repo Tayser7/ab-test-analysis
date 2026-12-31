@@ -5,4 +5,5 @@ Arms other than gate_30 and gate_40,0,0
 Missing retention flags,0,0
 Players who never opened the app,"3,994","3,994, kept: they are real assignments"
 "Rounds above 5,000",1,"kept in retention, flagged for rounds"
+Retained at 7 days but not at 1 day,"3,599","3,599, so the two flags are not a funnel"
 Share in the control arm,-,49.56%
