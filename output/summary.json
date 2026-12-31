@@ -1,0 +1,225 @@
+{
+ "source": {
+  "name": "Mobile Games A/B Testing with Cookie Cats (Tactile Entertainment)",
+  "url": "https://www.kaggle.com/datasets/mursideyarkin/mobile-games-ab-testing-cookie-cats",
+  "mirror": "https://raw.githubusercontent.com/yfsui/Mobile-Games-AB-Testing-Project/master/cookie_cats.csv",
+  "players": 90189,
+  "columns": 5
+ },
+ "cleaning_log": {
+  "rows_in": 90189,
+  "duplicate_userids": 0,
+  "unknown_arms": 0,
+  "missing_rounds": 0,
+  "missing_retention_1": 0,
+  "missing_retention_7": 0,
+  "extreme_rounds": 1,
+  "rows_out": 90189,
+  "control_players": 44700,
+  "treatment_players": 45489
+ },
+ "quality_table": [
+  {
+   "Check": "Players in the file",
+   "Raw file": "90,189",
+   "After cleaning": "90,189"
+  },
+  {
+   "Check": "Duplicate player ids",
+   "Raw file": "0",
+   "After cleaning": "0"
+  },
+  {
+   "Check": "Arms other than gate_30 and gate_40",
+   "Raw file": "0",
+   "After cleaning": "0"
+  },
+  {
+   "Check": "Missing retention flags",
+   "Raw file": "0",
+   "After cleaning": "0"
+  },
+  {
+   "Check": "Players who never opened the app",
+   "Raw file": "3,994",
+   "After cleaning": "3,994, kept: they are real assignments"
+  },
+  {
+   "Check": "Rounds above 5,000",
+   "Raw file": "1",
+   "After cleaning": "kept in retention, flagged for rounds"
+  },
+  {
+   "Check": "Share in the control arm",
+   "Raw file": "-",
+   "After cleaning": "49.56%"
+  }
+ ],
+ "arms": {
+  "gate_30": {
+   "players": 44700,
+   "retention_1": {
+    "successes": 20034,
+    "rate": 0.4481879194630872,
+    "se": 0.00235218736941068
+   },
+   "retention_7": {
+    "successes": 8502,
+    "rate": 0.19020134228187918,
+    "se": 0.001856271742020776
+   }
+  },
+  "gate_40": {
+   "players": 45489,
+   "retention_1": {
+    "successes": 20119,
+    "rate": 0.44228274967574577,
+    "se": 0.0023286479953834732
+   },
+   "retention_7": {
+    "successes": 8279,
+    "rate": 0.18200004396667327,
+    "se": 0.0018090859125447062
+   }
+  }
+ },
+ "tests": {
+  "retention_1": {
+   "control_rate": 0.4481879194630872,
+   "treatment_rate": 0.44228274967574577,
+   "control_success": 20034,
+   "control_n": 44700,
+   "treatment_success": 20119,
+   "treatment_n": 45489,
+   "diff_pp": -0.5905169787341458,
+   "ci_low_pp": -1.2392439449445216,
+   "ci_high_pp": 0.058209987476230164,
+   "relative_pct": -1.317565585974659,
+   "z": -1.7840972718297632,
+   "p_value": 0.0744078605234999,
+   "significant": false
+  },
+  "retention_7": {
+   "control_rate": 0.19020134228187918,
+   "treatment_rate": 0.18200004396667327,
+   "control_success": 8502,
+   "control_n": 44700,
+   "treatment_success": 8279,
+   "treatment_n": 45489,
+   "diff_pp": -0.8201298315205913,
+   "ci_low_pp": -1.3281552418885545,
+   "ci_high_pp": -0.3121044211526281,
+   "relative_pct": -4.311903489646016,
+   "z": -3.1640640401490985,
+   "p_value": 0.001555825573707148,
+   "significant": true
+  }
+ },
+ "srm": {
+  "control_n": 44700,
+  "treatment_n": 45489,
+  "control_share_pct": 49.56258523766757,
+  "chi2": 6.9024049496058275,
+  "p_value": 0.00860798781083627,
+  "mismatch": false
+ },
+ "power": {
+  "n_per_arm": 44700,
+  "mde_pp": 0.7354622543033184,
+  "players_per_arm_for_1pp": 24179
+ },
+ "segments": [
+  {
+   "rounds_band": "0-4",
+   "players": 21725,
+   "control_rate_pct": 1.13,
+   "treatment_rate_pct": 1.25,
+   "diff_pp": 0.12,
+   "ci_low_pp": -0.17,
+   "ci_high_pp": 0.41,
+   "p_value": 0.4131
+  },
+  {
+   "rounds_band": "5-19",
+   "players": 27044,
+   "control_rate_pct": 4.58,
+   "treatment_rate_pct": 4.3,
+   "diff_pp": -0.28,
+   "ci_low_pp": -0.77,
+   "ci_high_pp": 0.22,
+   "p_value": 0.2713
+  },
+  {
+   "rounds_band": "20-49",
+   "players": 18255,
+   "control_rate_pct": 15.37,
+   "treatment_rate_pct": 13.98,
+   "diff_pp": -1.39,
+   "ci_low_pp": -2.42,
+   "ci_high_pp": -0.36,
+   "p_value": 0.0079
+  },
+  {
+   "rounds_band": "50+",
+   "players": 23165,
+   "control_rate_pct": 55.83,
+   "treatment_rate_pct": 53.35,
+   "diff_pp": -2.48,
+   "ci_low_pp": -3.77,
+   "ci_high_pp": -1.2,
+   "p_value": 0.0001
+  }
+ ],
+ "rounds": {
+  "control": {
+   "players": 44700,
+   "mean": 52.45626398210291,
+   "median": 17.0,
+   "p90": 135.0,
+   "max": 49854,
+   "share_zero_pct": 4.333333333333334
+  },
+  "treatment": {
+   "players": 45489,
+   "mean": 51.29877552814966,
+   "median": 16.0,
+   "p90": 134.0,
+   "max": 2640,
+   "share_zero_pct": 4.521972344962518
+  },
+  "median_diff": -1.0,
+  "mean_diff_pct": -2.2065781397397344
+ },
+ "value": {
+  "assumptions": {
+   "monthly_players": 1000000,
+   "value_per_retained": 4.0,
+   "build_cost": 25000.0,
+   "monthly_cost": 0.0
+  },
+  "at_measured_lift": {
+   "monthly_players": 1000000,
+   "lift_pp": -0.82,
+   "extra_retained_players": -8201.3,
+   "monthly_revenue": -32805.19,
+   "monthly_net": -32805.19,
+   "annual_net": -393662.32
+  },
+  "at_plus_one_point": {
+   "monthly_players": 1000000,
+   "lift_pp": 1.0,
+   "extra_retained_players": 10000.0,
+   "monthly_revenue": 40000.0,
+   "monthly_net": 40000.0,
+   "annual_net": 480000.0
+  },
+  "break_even_pp": 0.052083333333333336
+ },
+ "decision": {
+  "call": "do not ship",
+  "why": "the whole interval is below zero, the change cost retention",
+  "break_even_pp": 0.052,
+  "ci_low_pp": -1.328,
+  "ci_high_pp": -0.312
+ }
+}
