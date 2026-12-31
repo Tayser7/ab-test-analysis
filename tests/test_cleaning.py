@@ -45,6 +45,6 @@ def test_extreme_player_is_flagged_not_dropped(cleaned):
 def test_quality_table_has_a_row_per_check(raw, cleaned):
     frame, log = cleaned
     table = cleaning.quality_table(raw, frame, log)
-    assert len(table) == 7
+    assert len(table) == 8
     assert list(table.columns) == ["Check", "Raw file", "After cleaning"]
     assert not table.isna().any().any()
