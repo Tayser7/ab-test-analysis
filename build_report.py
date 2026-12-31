@@ -35,6 +35,7 @@ th { text-align: left; background: #f3f0e6; padding: 5px 8px; border-bottom: 1px
 td { padding: 4px 8px; border-bottom: 1px solid #eee; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 tr { page-break-inside: avoid; }
+table.keep { page-break-inside: avoid; }
 figure { margin: 9px 0 11px 0; page-break-inside: avoid; }
 figure img { width: 100%; }
 figure.half img { width: 62%; display: block; margin: 0 auto; }
@@ -134,9 +135,10 @@ moved retention, and whether it moved it enough to be worth the change.</p>
 <p>The randomiser put {pct(s['srm']['control_share_pct'])} of players in the control arm.
 A sample-ratio check gives chi-square {num(s['srm']['chi2'], 2)} and p {s['srm']['p_value']:.3f}.
 That is a mild imbalance, short of the p &lt; 0.001 usually treated as a broken randomiser,
-and it is noted rather than waved away: a split this size does not change the direction or
-the size of the result by more than a rounding step, but it is the first thing a reviewer
-should see.</p>
+and it is noted rather than waved away. Its effect is measurable: with the arms forced to
+equal size the standard error on the seven-day difference would move from
+{num(s['srm']['se_actual_pp'], 4)} to {num(s['srm']['se_if_balanced_pp'], 4)} points, a
+change of {s['srm']['se_change_pct']:.2f}%, so the conclusion does not turn on it.</p>
 
 <h3>Checks before any measurement</h3>
 <table><thead><tr><th>Check</th><th class="num">Raw file</th><th class="num">After cleaning</th></tr></thead>
@@ -153,6 +155,15 @@ difference runs from {t7['ci_low_pp']:.2f} to {t7['ci_high_pp']:.2f} points and 
 so this sample does not support "no effect". One-day retention fell by
 {abs(t1['diff_pp']):.2f} points, which is inside what noise can produce on its own
 (p = {t1['p_value']:.3f}).</p>
+
+<p>Two tests were run on the same players, so the Bonferroni threshold is
+{pct(s['multiplicity']['bonferroni_alpha'] * 100)}. The seven-day result survives it
+(p = {t7['p_value']:.4f}); the one-day result was never significant on its own.</p>
+
+<p>The two retention flags are not a funnel: {num(s['funnel']['retained_7_without_1'])} players
+({s['funnel']['share_of_7_pct']:.1f}% of those retained at seven days) are flagged as retained
+at day 7 but not at day 1, so the seven-day flag measures a different behaviour rather than a
+stricter version of the one-day flag.</p>
 
 <p>That is the whole result: moving the gate later cost retention rather than buying it,
 and the clearer signal is on the seven-day measure. The sample could have caught a change
@@ -183,7 +194,7 @@ difference lives, not four independent findings.</p>
 <p>The file has no revenue column, so money only enters through assumptions, and they are
 written here so a reader can disagree with them:</p>
 <table><thead><tr><th>Assumption</th><th class="num">Value</th><th>Why</th></tr></thead><tbody>
-<tr><td>Players a month who would see the change</td><td class="num">{num(v['assumptions']['monthly_players'])}</td><td>a scale assumption, not from the file</td></tr>
+<tr><td>New players a month who would see the change</td><td class="num">{num(v['assumptions']['monthly_players'])}</td><td>a scale assumption, not from the file</td></tr>
 <tr><td>Value of one player still playing on day 7</td><td class="num">{money(v['assumptions']['value_per_retained'], 2)}</td><td>kept low on purpose; the file has no spending data</td></tr>
 <tr><td>Build and launch cost</td><td class="num">{money(v['assumptions']['build_cost'])}</td><td>one-off engineering cost of moving the gate</td></tr>
 <tr><td>Break-even lift</td><td class="num">{pct(v['break_even_pp'])}</td><td>earns back the build cost within a year</td></tr>
@@ -192,9 +203,13 @@ written here so a reader can disagree with them:</p>
 <p>At the measured change of {signed(t7['diff_pp'])} points, the change costs about
 {money(abs(v['at_measured_lift']['monthly_net']))} a month against the current gate: roughly
 {num(abs(v['at_measured_lift']['extra_retained_players']))} players a month who would have
-stayed and now do not. On the same assumptions a change worth one point of retention would
-earn {money(v['at_plus_one_point']['monthly_net'])} a month.</p>
-{figure('chart_05_value.png', 5, 'Monthly money against the size of the retention change.', 'wide')}
+stayed and now do not. Shipping it also carries the {money(v['assumptions']['build_cost'])}
+build cost, so its first year nets {money(v['at_measured_lift']['first_year_net'])}. On the
+same assumptions a change worth one point of retention would earn
+{money(v['at_plus_one_point']['monthly_net'])} a month and
+{money(v['at_plus_one_point']['first_year_net'])} in its first year, which is where the
+break-even line in the figure comes from.</p>
+{figure('chart_05_value.png', 5, 'First-year money against the size of the retention change. The dashed line is the break-even lift.', 'wide')}
 
 <div class="note"><b>The call.</b> {d['call'].capitalize()}, because {d['why']}.
 The interval runs from {d['ci_low_pp']:.2f} to {d['ci_high_pp']:.2f} points and the
@@ -230,7 +245,7 @@ def table_html(t1: dict, t7: dict) -> str:
         f'<td class="num">{t["p_value"]:.4f}</td></tr>'
         for label, t in (("came back after 1 day", t1), ("came back after 7 days", t7))
     )
-    return ('<table><thead><tr><th>Metric</th><th class="num">Control</th>'
+    return ('<table class="keep"><thead><tr><th>Metric</th><th class="num">Control</th>'
             '<th class="num">Treatment</th><th class="num">Diff (pp)</th>'
             '<th class="num">95% interval</th><th class="num">p</th></tr></thead>'
             f'<tbody>{rows}</tbody></table>')
