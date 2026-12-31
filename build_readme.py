@@ -49,7 +49,7 @@ The change **lowered seven-day retention by {abs(t7['diff_pp']):.2f} points**
 | Did retention move? | 7-day retention {t7['control_rate']*100:.2f}% to {t7['treatment_rate']*100:.2f}%, a change of {sgn(t7['diff_pp'])} points |
 | Is that change real? | p = {t7['p_value']:.4f}, 95% interval [{t7['ci_low_pp']:+.2f}, {t7['ci_high_pp']:+.2f}] points |
 | Was the split clean? | {S['srm']['control_share_pct']:.2f}% in control, sample-ratio p = {S['srm']['p_value']:.3f}: a mild imbalance, not a broken randomiser |
-| Could this sample have missed something? | It could catch {p['mde_pp']:.2f} points; one point would need {n(p['players_per_arm_for_1pp'])} players per arm |
+| Could this sample have missed something? | It can catch {p['mde_pp']:.2f} points; a 1-point change would need only {n(p['players_per_arm_for_1pp'])} players per arm |
 | Did players play less? | Median rounds {n(r['control']['median'])} against {n(r['treatment']['median'])}, one round fewer |
 | What does it cost? | About ${n(abs(v['at_measured_lift']['monthly_net']))} a month at {n(v['assumptions']['monthly_players'])} players |
 | Should it ship? | {d['call']}: {d['why']} |
@@ -68,8 +68,10 @@ later, and how many rounds they played in their first fourteen days.
 
 The split is {S['srm']['control_share_pct']:.2f}% control and {100 - S['srm']['control_share_pct']:.2f}%
 treatment, a sample-ratio test at p = {S['srm']['p_value']:.3f}. That is a mild imbalance
-rather than a broken randomiser (the usual alarm threshold is p < 0.001), but it is the
-first thing to look at if the result is ever challenged.
+rather than a broken randomiser (the usual alarm threshold is p < 0.001). Its size on the
+result is measurable: with the arms forced to equal size the standard error would move from
+{S['srm']['se_actual_pp']:.4f} to {S['srm']['se_if_balanced_pp']:.4f} points, a change of
+{S['srm']['se_change_pct']:.2f}%, so the conclusion does not turn on it.
 
 Before any measurement, the file itself: {n(S['cleaning_log']['rows_in'])} rows,
 {S['cleaning_log']['duplicate_userids']} duplicate player ids,
@@ -95,6 +97,15 @@ With {n(p['n_per_arm'])} players in the smaller arm, the smallest change this te
 have caught is {p['mde_pp']:.2f} points. Catching a change of one point would only need
 about {n(p['players_per_arm_for_1pp'])} players per arm, so the test was comfortably sized
 for that; anything smaller than {p['mde_pp']:.2f} points stays invisible here.
+
+Two tests were run on the same players, so the honest threshold is the Bonferroni one:
+{S['multiplicity']['bonferroni_alpha']:.3f}. The seven-day result survives it
+(p = {t7['p_value']:.4f}); the one-day result was never significant on its own.
+
+The two retention flags are not a funnel: {n(S['funnel']['retained_7_without_1'])} players
+({S['funnel']['share_of_7_pct']:.1f}% of those retained at seven days) are flagged as
+retained at day 7 but not at day 1. The seven-day flag is therefore its own measure of
+coming back, not a stricter step of the one-day flag.
 
 ## The guardrail: rounds played
 
@@ -126,7 +137,7 @@ The file has no revenue column, so money comes from assumptions written in `valu
 
 {row('Assumption', 'Value')}
 {row('---', '---:')}
-{row('Players a month who would see the change', n(v['assumptions']['monthly_players']))}
+{row('New players a month who would see the change', n(v['assumptions']['monthly_players']))}
 {row('Value of one player still playing on day 7', f"${v['assumptions']['value_per_retained']:.2f}")}
 {row('Build and launch cost', f"${n(v['assumptions']['build_cost'])}")}
 {row('Break-even lift', f"{v['break_even_pp']:.2f} points")}
@@ -134,8 +145,11 @@ The file has no revenue column, so money comes from assumptions written in `valu
 At the measured change the move costs about
 ${n(abs(v['at_measured_lift']['monthly_net']))} a month against the current gate: roughly
 {n(abs(v['at_measured_lift']['extra_retained_players']))} players a month who would have
-stayed and now do not. On the same assumptions, a change worth one point of retention
-would earn ${n(v['at_plus_one_point']['monthly_net'])} a month.
+stayed and now do not. Shipping it also carries the
+${n(v['assumptions']['build_cost'])} build cost, so the first year nets
+${n(v['at_measured_lift']['first_year_net'])}. On the same assumptions a change worth one
+point of retention would earn ${n(v['at_plus_one_point']['monthly_net'])} a month and
+${n(v['at_plus_one_point']['first_year_net'])} in its first year.
 
 ![Monthly money against the size of the change](charts/chart_05_value.png)
 
