@@ -1,0 +1,8 @@
+Check,Raw file,After cleaning
+Players in the file,"90,189","90,189"
+Duplicate player ids,0,0
+Arms other than gate_30 and gate_40,0,0
+Missing retention flags,0,0
+Players who never opened the app,"3,994","3,994, kept: they are real assignments"
+"Rounds above 5,000",1,"kept in retention, flagged for rounds"
+Share in the control arm,-,49.56%
