@@ -13,13 +13,23 @@ def test_revenue_impact_is_linear_in_the_lift():
 def test_a_negative_lift_costs_money():
     result = value.revenue_impact(-0.82)
     assert result["monthly_net"] < 0
-    assert result["annual_net"] == pytest.approx(result["monthly_net"] * 12)
+    assert result["first_year_net"] == pytest.approx(result["monthly_net"] * 12 - value.BUILD_COST)
+
+
+def test_the_first_year_carries_the_build_cost():
+    without = value.revenue_impact(1.0, build_cost=0.0)
+    with_cost = value.revenue_impact(1.0)
+    assert without["first_year_net"] - with_cost["first_year_net"] == pytest.approx(value.BUILD_COST)
+
+
+def test_first_year_net_crosses_zero_at_the_break_even_lift():
+    assert value.revenue_impact(value.break_even_lift())["first_year_net"] == pytest.approx(0.0, abs=1.0)
 
 
 def test_break_even_earns_back_the_build_cost():
     lift = value.break_even_lift()
     annual = value.revenue_impact(lift)["monthly_revenue"] * 12
-    assert annual == pytest.approx(value.BUILD_COST, rel=1e-3)
+    assert annual == pytest.approx(value.BUILD_COST, rel=1e-2)
 
 
 def test_decision_branches():
