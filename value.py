@@ -7,7 +7,7 @@ player is worth, and what it costs to build and run the change.
 
 from __future__ import annotations
 
-# Players who would see the change in a month, an assumption about scale.
+# New players a month who would see the change, an assumption about scale.
 MONTHLY_PLAYERS = 1_000_000
 # Value of one player who is still playing on day 7, over the months that follow.
 # Deliberately low: this file has no revenue column at all.
@@ -20,17 +20,23 @@ MONTHLY_COST = 0.0
 
 def revenue_impact(lift_pp: float, monthly_players: int = MONTHLY_PLAYERS,
                    value_per_retained: float = VALUE_PER_RETAINED,
-                   monthly_cost: float = MONTHLY_COST) -> dict:
-    """Monthly money moved by a retention change of `lift_pp` points."""
+                   monthly_cost: float = MONTHLY_COST,
+                   build_cost: float = BUILD_COST) -> dict:
+    """Money moved by a retention change of `lift_pp` points.
+
+    Monthly revenue is the run rate. The first year also carries the one-off
+    build cost, so it is the line that answers "does this pay for itself".
+    """
     extra_retained = monthly_players * (lift_pp / 100)
     revenue = extra_retained * value_per_retained
+    monthly_net = revenue - monthly_cost
     return {
         "monthly_players": int(monthly_players),
         "lift_pp": round(lift_pp, 3),
         "extra_retained_players": round(extra_retained, 1),
         "monthly_revenue": round(revenue, 2),
-        "monthly_net": round(revenue - monthly_cost, 2),
-        "annual_net": round((revenue - monthly_cost) * 12, 2),
+        "monthly_net": round(monthly_net, 2),
+        "first_year_net": round(monthly_net * 12 - build_cost, 2),
     }
 
 
