@@ -86,7 +86,7 @@ def chart_difference(tests: dict) -> Path:
     ax.set_yticks(y)
     ax.set_yticklabels(labels)
     ax.set_xlabel("change from moving the gate (percentage points)")
-    ax.set_xlim(min(t["ci_low_pp"] for t in tests.values()) - 1.5,
+    ax.set_xlim(min(t["ci_low_pp"] for t in tests.values()) - 1.0,
                 max(t["ci_high_pp"] for t in tests.values()) + 0.3)
     ax.set_title("The change lowered both metrics; only the 7-day drop is clear of zero",
                  loc="left", fontsize=10)
@@ -123,22 +123,22 @@ def chart_segments(segments: pd.DataFrame, metric_label: str) -> Path:
 
 
 def chart_value(observed_pp: float, break_even_pp: float) -> Path:
-    lifts = np.linspace(-1.2, 1.2, 121)
-    monthly = [value.revenue_impact(l)["monthly_net"] for l in lifts]
+    lifts = np.linspace(-1.2, 1.2, 241)
+    year = [value.revenue_impact(l)["first_year_net"] for l in lifts]
     fig, ax = plt.subplots(figsize=(6.4, 3.0))
-    ax.plot(lifts, monthly, color=INK, lw=1.8)
+    ax.plot(lifts, year, color=INK, lw=1.8)
     ax.axhline(0, color=GREY, lw=1)
     ax.axvline(break_even_pp, color=GOLD, lw=1.4, ls=(0, (4, 3)))
     ax.axvline(observed_pp, color=RED, lw=1.4)
     ax.annotate(f"measured {observed_pp:+.2f} pp",
-                xy=(observed_pp, 0), xytext=(observed_pp + 0.08, min(monthly) * 0.55),
+                xy=(observed_pp, 0), xytext=(observed_pp + 0.06, min(year) * 0.75),
                 fontsize=8, color=RED)
     ax.annotate(f"break-even {break_even_pp:.2f} pp",
-                xy=(break_even_pp, 0), xytext=(break_even_pp + 0.08, max(monthly) * 0.72),
+                xy=(break_even_pp, 0), xytext=(break_even_pp + 0.08, max(year) * 0.72),
                 fontsize=8, color=GOLD)
     ax.set_xlabel("change in 7-day retention (percentage points)")
-    ax.set_ylabel("monthly net, dollars")
-    ax.set_title("Monthly money against the size of the change", loc="left", fontsize=10)
+    ax.set_ylabel("first-year net, dollars")
+    ax.set_title("First-year money against the size of the change", loc="left", fontsize=10)
     return save(fig, "chart_05_value.png")
 
 
@@ -175,6 +175,17 @@ def main() -> None:
         for metric in cleaning.METRICS
     }
     srm = experiment.sample_ratio_mismatch(arms[CONTROL]["players"], arms[TREATMENT]["players"])
+    balanced_n = min(arms[CONTROL]["players"], arms[TREATMENT]["players"])
+    se_balanced = np.sqrt(
+        arms[CONTROL]["retention_7"]["rate"] * (1 - arms[CONTROL]["retention_7"]["rate"]) / balanced_n
+        + arms[TREATMENT]["retention_7"]["rate"] * (1 - arms[TREATMENT]["retention_7"]["rate"]) / balanced_n
+    )
+    se_actual = np.sqrt(
+        arms[CONTROL]["retention_7"]["se"] ** 2 + arms[TREATMENT]["retention_7"]["se"] ** 2
+    )
+    srm["se_if_balanced_pp"] = float(se_balanced * 100)
+    srm["se_actual_pp"] = float(se_actual * 100)
+    srm["se_change_pct"] = float((se_balanced - se_actual) / se_actual * 100)
     n_per_arm = min(arms[CONTROL]["players"], arms[TREATMENT]["players"])
     mde = experiment.minimum_detectable_effect(arms[CONTROL]["retention_7"]["rate"], n_per_arm)
     needed = experiment.sample_size_for(arms[CONTROL]["retention_7"]["rate"], 0.01)
@@ -183,6 +194,7 @@ def main() -> None:
     band_order = ["0-4", "5-19", "20-49", "50+"]
     segments = segments.set_index("rounds_band").loc[band_order].reset_index()
     rounds = experiment.rounds_summary(frame, CONTROL, TREATMENT)
+    funnel_breaks = int(((frame["retention_7"] == 1) & (frame["retention_1"] == 0)).sum())
 
     break_even = value.break_even_lift()
     observed = tests["retention_7"]["diff_pp"]
@@ -208,6 +220,15 @@ def main() -> None:
             "n_per_arm": int(n_per_arm),
             "mde_pp": mde * 100,
             "players_per_arm_for_1pp": int(needed),
+        },
+        "funnel": {
+            "retained_7_without_1": funnel_breaks,
+            "share_of_7_pct": funnel_breaks / int(frame["retention_7"].sum()) * 100,
+        },
+        "multiplicity": {
+            "tests_run": 2,
+            "bonferroni_alpha": 0.025,
+            "still_significant": bool(tests["retention_7"]["p_value"] < 0.025),
         },
         "segments": segments.to_dict(orient="records"),
         "rounds": rounds,
