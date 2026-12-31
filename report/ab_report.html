@@ -19,6 +19,7 @@ th { text-align: left; background: #f3f0e6; padding: 5px 8px; border-bottom: 1px
 td { padding: 4px 8px; border-bottom: 1px solid #eee; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 tr { page-break-inside: avoid; }
+table.keep { page-break-inside: avoid; }
 figure { margin: 9px 0 11px 0; page-break-inside: avoid; }
 figure img { width: 100%; }
 figure.half img { width: 62%; display: block; margin: 0 auto; }
@@ -62,16 +63,17 @@ moved retention, and whether it moved it enough to be worth the change.</p>
 <p>The randomiser put 49.56% of players in the control arm.
 A sample-ratio check gives chi-square 6.90 and p 0.009.
 That is a mild imbalance, short of the p &lt; 0.001 usually treated as a broken randomiser,
-and it is noted rather than waved away: a split this size does not change the direction or
-the size of the result by more than a rounding step, but it is the first thing a reviewer
-should see.</p>
+and it is noted rather than waved away. Its effect is measurable: with the arms forced to
+equal size the standard error on the seven-day difference would move from
+0.2592 to 0.2603 points, a
+change of 0.43%, so the conclusion does not turn on it.</p>
 
 <h3>Checks before any measurement</h3>
 <table><thead><tr><th>Check</th><th class="num">Raw file</th><th class="num">After cleaning</th></tr></thead>
-<tbody><tr><td>Players in the file</td><td class="num">90,189</td><td class="num">90,189</td></tr><tr><td>Duplicate player ids</td><td class="num">0</td><td class="num">0</td></tr><tr><td>Arms other than gate_30 and gate_40</td><td class="num">0</td><td class="num">0</td></tr><tr><td>Missing retention flags</td><td class="num">0</td><td class="num">0</td></tr><tr><td>Players who never opened the app</td><td class="num">3,994</td><td class="num">3,994, kept: they are real assignments</td></tr><tr><td>Rounds above 5,000</td><td class="num">1</td><td class="num">kept in retention, flagged for rounds</td></tr><tr><td>Share in the control arm</td><td class="num">-</td><td class="num">49.56%</td></tr></tbody></table>
+<tbody><tr><td>Players in the file</td><td class="num">90,189</td><td class="num">90,189</td></tr><tr><td>Duplicate player ids</td><td class="num">0</td><td class="num">0</td></tr><tr><td>Arms other than gate_30 and gate_40</td><td class="num">0</td><td class="num">0</td></tr><tr><td>Missing retention flags</td><td class="num">0</td><td class="num">0</td></tr><tr><td>Players who never opened the app</td><td class="num">3,994</td><td class="num">3,994, kept: they are real assignments</td></tr><tr><td>Rounds above 5,000</td><td class="num">1</td><td class="num">kept in retention, flagged for rounds</td></tr><tr><td>Retained at 7 days but not at 1 day</td><td class="num">3,599</td><td class="num">3,599, so the two flags are not a funnel</td></tr><tr><td>Share in the control arm</td><td class="num">-</td><td class="num">49.56%</td></tr></tbody></table>
 
 <h2>2. Did retention move</h2>
-<table><thead><tr><th>Metric</th><th class="num">Control</th><th class="num">Treatment</th><th class="num">Diff (pp)</th><th class="num">95% interval</th><th class="num">p</th></tr></thead><tbody><tr><td>came back after 1 day</td><td class="num">44.82%</td><td class="num">44.23%</td><td class="num">-0.59</td><td class="num">[-1.24, +0.06]</td><td class="num">0.0744</td></tr><tr><td>came back after 7 days</td><td class="num">19.02%</td><td class="num">18.20%</td><td class="num">-0.82</td><td class="num">[-1.33, -0.31]</td><td class="num">0.0016</td></tr></tbody></table>
+<table class="keep"><thead><tr><th>Metric</th><th class="num">Control</th><th class="num">Treatment</th><th class="num">Diff (pp)</th><th class="num">95% interval</th><th class="num">p</th></tr></thead><tbody><tr><td>came back after 1 day</td><td class="num">44.82%</td><td class="num">44.23%</td><td class="num">-0.59</td><td class="num">[-1.24, +0.06]</td><td class="num">0.0744</td></tr><tr><td>came back after 7 days</td><td class="num">19.02%</td><td class="num">18.20%</td><td class="num">-0.82</td><td class="num">[-1.33, -0.31]</td><td class="num">0.0016</td></tr></tbody></table>
 <figure class="half"><img src="../charts/chart_01_retention.png" alt="Retention in each arm with 95% intervals."><figcaption>Figure 1. Retention in each arm with 95% intervals.</figcaption></figure>
 <figure class="wide"><img src="../charts/chart_02_difference.png" alt="The difference between the arms, with 95% intervals. The dashed line is no change."><figcaption>Figure 2. The difference between the arms, with 95% intervals. The dashed line is no change.</figcaption></figure>
 
@@ -81,6 +83,15 @@ difference runs from -1.33 to -0.31 points and does not include zero,
 so this sample does not support "no effect". One-day retention fell by
 0.59 points, which is inside what noise can produce on its own
 (p = 0.074).</p>
+
+<p>Two tests were run on the same players, so the Bonferroni threshold is
+2.50%. The seven-day result survives it
+(p = 0.0016); the one-day result was never significant on its own.</p>
+
+<p>The two retention flags are not a funnel: 3,599 players
+(21.4% of those retained at seven days) are flagged as retained
+at day 7 but not at day 1, so the seven-day flag measures a different behaviour rather than a
+stricter version of the one-day flag.</p>
 
 <p>That is the whole result: moving the gate later cost retention rather than buying it,
 and the clearer signal is on the seven-day measure. The sample could have caught a change
@@ -111,7 +122,7 @@ difference lives, not four independent findings.</p>
 <p>The file has no revenue column, so money only enters through assumptions, and they are
 written here so a reader can disagree with them:</p>
 <table><thead><tr><th>Assumption</th><th class="num">Value</th><th>Why</th></tr></thead><tbody>
-<tr><td>Players a month who would see the change</td><td class="num">1,000,000</td><td>a scale assumption, not from the file</td></tr>
+<tr><td>New players a month who would see the change</td><td class="num">1,000,000</td><td>a scale assumption, not from the file</td></tr>
 <tr><td>Value of one player still playing on day 7</td><td class="num">$4.00</td><td>kept low on purpose; the file has no spending data</td></tr>
 <tr><td>Build and launch cost</td><td class="num">$25,000</td><td>one-off engineering cost of moving the gate</td></tr>
 <tr><td>Break-even lift</td><td class="num">0.05%</td><td>earns back the build cost within a year</td></tr>
@@ -120,9 +131,13 @@ written here so a reader can disagree with them:</p>
 <p>At the measured change of -0.82 points, the change costs about
 $32,805 a month against the current gate: roughly
 8,201 players a month who would have
-stayed and now do not. On the same assumptions a change worth one point of retention would
-earn $40,000 a month.</p>
-<figure class="wide"><img src="../charts/chart_05_value.png" alt="Monthly money against the size of the retention change."><figcaption>Figure 5. Monthly money against the size of the retention change.</figcaption></figure>
+stayed and now do not. Shipping it also carries the $25,000
+build cost, so its first year nets $-418,662. On the
+same assumptions a change worth one point of retention would earn
+$40,000 a month and
+$455,000 in its first year, which is where the
+break-even line in the figure comes from.</p>
+<figure class="wide"><img src="../charts/chart_05_value.png" alt="First-year money against the size of the retention change. The dashed line is the break-even lift."><figcaption>Figure 5. First-year money against the size of the retention change. The dashed line is the break-even lift.</figcaption></figure>
 
 <div class="note"><b>The call.</b> Do not ship, because the whole interval is below zero, the change cost retention.
 The interval runs from -1.33 to -0.31 points and the
